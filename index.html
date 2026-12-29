@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoleReady - Internship Finder</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f5f7;
+            margin: 0;
+        }
+
+        header {
+            background-color: #145c46;
+            color: white;
+            padding: 20px;
+        }
+
+        nav {
+            background-color: white;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: black;
+            margin-right: 25px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        input, select {
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .job {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .eligible {
+            color: green;
+            font-weight: bold;
+        }
+
+        .unclear {
+            color: #a56b00;
+            font-weight: bold;
+        }
+
+        .restricted {
+            color: red;
+            font-weight: bold;
+        }
+
+        button {
+            background-color: #145c46;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0e4232;
+        }
+
+        #details {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>RoleReady</h1>
+        <p>Find internships that match your requirements</p>
+    </header>
+
+    <nav>
+        <a href="#jobs">Jobs</a>
+        <a href="#details">Job Details</a>
+    </nav>
+
+    <main>
+        <h2>Explore Internships</h2>
+        <p>Check work authorization requirements before applying.</p>
+
+        <input type="text" id="search"
+               placeholder="Search internships..."
+               oninput="displayJobs()">
+
+        <select id="filter" onchange="displayJobs()">
+            <option value="all">All internships</option>
+            <option value="eligible">CPT/OPT Accepted</option>
+            <option value="unclear">Needs Clarification</option>
+            <option value="restricted">CPT/OPT Not Accepted</option>
+        </select>
+
+        <div id="jobs"></div>
+
+        <div id="details">
+            <h2>Job Details</h2>
+            <p>Select an internship to learn more.</p>
+        </div>
+    </main>
+
+    <footer>
+        RoleReady | Student prototype using fictional data
+    </footer>
+
+    <script>
+
+        // Sample internship data
+        const jobs = [
+            {
+                title: "Software Engineering Intern",
+                company: "Lumenfield Labs",
+                location: "Baltimore, MD",
+                salary: "$26/hour",
+                status: "eligible",
+                authorization: "CPT/OPT Accepted",
+                description: "Develop software, fix bugs and work with a team of engineers."
+            },
+
+            {
+                title: "IT Support Intern",
+                company: "Cobalt Brook",
+                location: "Towson, MD",
+                salary: "$22/hour",
+                status: "eligible",
+                authorization: "CPT/OPT Accepted",
+                description: "Help users troubleshoot computer and software problems."
+            },
+
+            {
+                title: "Full Stack Developer Intern",
+                company: "Orchardline Studio",
+                location: "Remote",
+                salary: "$25/hour",
+                status: "unclear",
+                authorization: "Needs Clarification",
+                description: "Build and maintain web applications using HTML, CSS and JavaScript."
+            },
+
+            {
+                title: "Cloud Engineering Intern",
+                company: "Northspan Systems",
+                location: "Columbia, MD",
+                salary: "$30/hour",
+                status: "restricted",
+                authorization: "CPT/OPT Not Accepted",
+                description: "Assist with cloud computing and network infrastructure."
+            }
+        ];
+
+        // Display and filter available internships
+        function displayJobs() {
+            let search = document.getElementById("search").value.toLowerCase();
+            let filter = document.getElementById("filter").value;
+            let jobList = document.getElementById("jobs");
+
+            jobList.innerHTML = "";
+
+            jobs.forEach(function(job, index) {
+
+                let matchesSearch =
+                    job.title.toLowerCase().includes(search) ||
+                    job.company.toLowerCase().includes(search);
+
+                let matchesFilter =
+                    filter === "all" || job.status === filter;
+
+                if (matchesSearch && matchesFilter) {
+
+                    jobList.innerHTML += `
+                        <div class="job">
+                            <h3>${job.title}</h3>
+                            <p>${job.company}</p>
+                            <p>${job.location} | ${job.salary}</p>
+
+                            <p class="${job.status}">
+                                ${job.authorization}
+                            </p>
+
+                            <button onclick="viewJob(${index})">
+                                View Details
+                            </button>
+                        </div>
+                    `;
+                }
+            });
+
+            if (jobList.innerHTML === "") {
+                jobList.innerHTML = "<p>No internships found.</p>";
+            }
+        }
+
+        // Display the selected internship
+        function viewJob(index) {
+            let job = jobs[index];
+
+            document.getElementById("details").innerHTML = `
+                <h2>${job.title}</h2>
+                <h3>${job.company}</h3>s
+
+                <p>Location: ${job.location}</p>
+                <p>Salary: ${job.salary}</p>
+                <p>${job.description}</p>
+
+                <p class="${job.status}">
+                    Work Authorization: ${job.authorization}
+                </p>
+
+                <p>Confirm work authorization requirements
+                with the employer before applying.</p>
+
+                <button onclick="applyJob()">
+                    Apply
+                </button>
+            `;
+
+            document.getElementById("details").scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+
+        // Simulate the application process
+        function applyJob() {
+            alert("This is a prototype. No real application was submitted.");
+        }
+
+        // Display jobs when the website opens
+        displayJobs();
+
+    </script>
+
+</body>
+</html>
